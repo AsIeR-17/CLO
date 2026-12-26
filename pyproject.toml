@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clo-clocks"
+version = "0.1"
+requires-python = ">=3.10"
+dependencies = ["rich", "pyfiglet"]
+authors = [{ name = "AsIeR-17" }]
+description = "Terminal tool to set timers, pomodoro sessions and display the time"
+readme = "README.md"
+license = "MIT"
+keywords = ["clock", "timer", "pomodoro"]
+
+[project.urls]
+Repository = "https://github.com/AsIeR-17/CLO"
+Issues = "https://github.com/AsIeR-17/CLO/issues"
+
+[project.scripts]
+clo = "clo:main"
+
+[tool.setuptools]
+py-modules = ["clo"]
