@@ -66,13 +66,26 @@ def pomodoro():
         pass
 
 
-def main():
-    parser = argparse.ArgumentParser(prog="clo")
-    grupo = parser.add_mutually_exclusive_group()
-    grupo.add_argument("-p", "--pomodoro", action="store_true")
-    grupo.add_argument("-t", "--timer", type=int, metavar="MIN")
-    args = parser.parse_args()
+parser = argparse.ArgumentParser(
+    description="Control the time from the terminal",
+    prog="clo",
+    formatter_class=argparse.RawDescriptionHelpFormatter,
+    epilog="""\
+          ░██████  ░██           ░██████   
+         ░██   ░██ ░██          ░██   ░██  
+        ░██        ░██         ░██     ░██ 
+        ░██        ░██         ░██     ░██ 
+        ░██        ░██         ░██     ░██ 
+         ░██   ░██ ░██          ░██   ░██  
+          ░██████  ░██████████   ░██████   
+        """,
+)
+grupo = parser.add_mutually_exclusive_group()
+grupo.add_argument("-p", "--pomodoro", action="store_true")
+grupo.add_argument("-t", "--timer", type=int, metavar="MIN")
+args = parser.parse_args()
 
+def main():
     if args.pomodoro:
         pomodoro()
     elif args.timer is not None:
