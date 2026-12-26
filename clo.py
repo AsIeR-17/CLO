@@ -36,20 +36,32 @@ def reloj():
         pass
 
 
-def temporizador(tiempo):
+def temporizador(tiempo, live, sonido, espera):
     fin = time.monotonic() + tiempo * 60
-    inicial = (f"{tiempo:02d}:00")
+    while fin - time.monotonic() > 0:
+        restantes = ceil(fin - time.monotonic())
+        minutos, segundos = divmod(restantes, 60)
+        texto = f"{minutos:02d}:{segundos:02d}"
+        live.update(mostrar_grande(texto))
+        time.sleep(1)
+    live.update(mostrar_grande("00:00"))
+    for frecuencia, duracion in sonido:
+        winsound.Beep(frecuencia, duracion)
+    time.sleep(espera)
+
+
+def pomodoro():
+    melodia = ((523, 150), (659, 150), (784, 400))
     try:
-        with Live(mostrar_grande(inicial), screen=True) as live:
-            while fin - time.monotonic() > 0:
-                restantes = ceil(fin - time.monotonic())
-                minutos, segundos = divmod(restantes, 60)
-                texto = (f"{minutos:02d}:{segundos:02d}")
-                live.update(mostrar_grande(texto))
-                time.sleep(1)
-            live.update(mostrar_grande("00:00"))
-            winsound.Beep(1000, 500)
-            time.sleep(3)
+        with Live(screen=True) as live:
+            ronda = 0
+            while True:
+                ronda += 1
+                temporizador(25, live, melodia, 1)
+                if ronda % 4 == 0:
+                    temporizador(15, live, melodia, 1)
+                else:
+                    temporizador(5, live, melodia, 1)
     except KeyboardInterrupt:
         pass
 
@@ -61,8 +73,12 @@ grupo.add_argument("-t", "--timer", type=int, metavar="MIN")
 args = parser.parse_args()
 
 if args.pomodoro:
-    print("Pomodoro")
+    pomodoro()
 elif args.timer is not None:
-    temporizador(args.timer)
+    try:
+        with Live(screen=True) as live:
+            temporizador(args.timer, live,((500, 1000), ), 3)
+    except KeyboardInterrupt:
+        pass
 else:
     reloj()
