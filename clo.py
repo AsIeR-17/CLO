@@ -65,6 +65,7 @@ def pomodoro():
     except KeyboardInterrupt:
         pass
 
+
 def main():
     parser = argparse.ArgumentParser(prog="clo")
     grupo = parser.add_mutually_exclusive_group()
@@ -77,11 +78,12 @@ def main():
     elif args.timer is not None:
         try:
             with Live(screen=True) as live:
-                temporizador(args.timer, live,((500, 1000), ), 3)
+                temporizador(args.timer, live, ((500, 1000),), 3)
         except KeyboardInterrupt:
             pass
     else:
         reloj()
+
 
 if __name__ == "__main__":
     main()
