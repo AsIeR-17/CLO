@@ -71,13 +71,12 @@ parser = argparse.ArgumentParser(
     prog="clo",
     formatter_class=argparse.RawDescriptionHelpFormatter,
     epilog="""\
-          ░██████  ░██           ░██████   
-         ░██   ░██ ░██          ░██   ░██  
-        ░██        ░██         ░██     ░██ 
-        ░██        ░██         ░██     ░██ 
-        ░██        ░██         ░██     ░██ 
-         ░██   ░██ ░██          ░██   ░██  
-          ░██████  ░██████████   ░██████   
+         ██████╗██╗      ██████╗ 
+        ██╔════╝██║     ██╔═══██╗
+        ██║     ██║     ██║   ██║
+        ██║     ██║     ██║   ██║
+        ╚██████╗███████╗╚██████╔╝
+         ╚═════╝╚══════╝ ╚═════╝
         """,
 )
 grupo = parser.add_mutually_exclusive_group()
