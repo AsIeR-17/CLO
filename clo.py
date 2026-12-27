@@ -1,10 +1,10 @@
 import argparse
 import shutil
 import time
-import winsound
 from datetime import datetime
 from math import ceil
 
+import chime
 import pyfiglet
 from rich.align import Align
 from rich.live import Live
@@ -36,7 +36,7 @@ def reloj():
         pass
 
 
-def temporizador(tiempo, live, sonido, espera):
+def temporizador(tiempo, live):
     fin = time.monotonic() + tiempo * 60
     while fin - time.monotonic() > 0:
         restantes = ceil(fin - time.monotonic())
@@ -45,52 +45,48 @@ def temporizador(tiempo, live, sonido, espera):
         live.update(mostrar_grande(texto))
         time.sleep(1)
     live.update(mostrar_grande("00:00"))
-    for frecuencia, duracion in sonido:
-        winsound.Beep(frecuencia, duracion)
-    time.sleep(espera)
+    chime.success(sync=True)
 
 
 def pomodoro():
-    melodia = ((523, 150), (659, 150), (784, 400))
     try:
         with Live(screen=True) as live:
             ronda = 0
             while True:
                 ronda += 1
-                temporizador(25, live, melodia, 1)
+                temporizador(25, live)
                 if ronda % 4 == 0:
-                    temporizador(15, live, melodia, 1)
+                    temporizador(15, live)
                 else:
-                    temporizador(5, live, melodia, 1)
+                    temporizador(5, live)
     except KeyboardInterrupt:
         pass
 
 
-parser = argparse.ArgumentParser(
-    description="Control the time from the terminal",
-    prog="clo",
-    formatter_class=argparse.RawDescriptionHelpFormatter,
-    epilog="""\
-         ██████╗██╗      ██████╗ 
-        ██╔════╝██║     ██╔═══██╗
-        ██║     ██║     ██║   ██║
-        ██║     ██║     ██║   ██║
-        ╚██████╗███████╗╚██████╔╝
-         ╚═════╝╚══════╝ ╚═════╝
-        """,
-)
-grupo = parser.add_mutually_exclusive_group()
-grupo.add_argument("-p", "--pomodoro", action="store_true")
-grupo.add_argument("-t", "--timer", type=int, metavar="MIN")
-args = parser.parse_args()
-
 def main():
+    parser = argparse.ArgumentParser(
+        description="Control the time from the terminal",
+        prog="clo",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""\
+             ██████╗██╗      ██████╗ 
+            ██╔════╝██║     ██╔═══██╗
+            ██║     ██║     ██║   ██║
+            ██║     ██║     ██║   ██║
+            ╚██████╗███████╗╚██████╔╝
+             ╚═════╝╚══════╝ ╚═════╝
+            """,
+    )
+    grupo = parser.add_mutually_exclusive_group()
+    grupo.add_argument("-p", "--pomodoro", action="store_true")
+    grupo.add_argument("-t", "--timer", type=int, metavar="MIN")
+    args = parser.parse_args()
     if args.pomodoro:
         pomodoro()
     elif args.timer is not None:
         try:
             with Live(screen=True) as live:
-                temporizador(args.timer, live, ((500, 1000),), 3)
+                temporizador(args.timer, live)
         except KeyboardInterrupt:
             pass
     else:

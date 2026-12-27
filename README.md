@@ -2,10 +2,11 @@
 
 CLO is a lightweight terminal tool for setting timers, pomodoro sessions and displaying the time.
 
+CLO works on Windows, Linux and Mac.
+
 ## Requirements
 
-- Python 3.10 or greater
-- Windows, but soon will be on Mac and Linux
+- Python 3.11 or greater
 
 ## Installation
 

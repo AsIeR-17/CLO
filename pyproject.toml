@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "clo-clocks"
 version = "0.1"
-requires-python = ">=3.10"
-dependencies = ["rich", "pyfiglet"]
+requires-python = ">=3.11"
+dependencies = ["rich", "pyfiglet", "chime"]
 authors = [{ name = "AsIeR-17" }]
 description = "Terminal tool to set timers, pomodoro sessions and display the time"
 readme = "README.md"
