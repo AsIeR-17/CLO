@@ -87,6 +87,8 @@ def main():
         try:
             with Live(screen=True) as live:
                 temporizador(args.timer, live)
+            hora = datetime.now().strftime("%H:%M:%S")
+            print(f"Ended at {hora}")
         except KeyboardInterrupt:
             pass
     else:
