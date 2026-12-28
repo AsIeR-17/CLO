@@ -7,11 +7,32 @@ from math import ceil
 import chime
 import pyfiglet
 from rich.align import Align
+from rich.console import Group
 from rich.live import Live
 from rich.text import Text
 
+TRABAJO = r"""
+  _\|/_
+ /     \
+|       |
+ \_____/
+"""
 
-def mostrar_grande(tiempo):
+DESCANSO = r"""
+   ( (
+  .----.
+  |    |]
+  '----'
+"""
+
+DESCANSO_LARGO = r"""
+|      z Z
+|         z
+|(o)_______
+|__________|
+"""
+
+def mostrar_grande(tiempo, etiqueta="", accion=""):
     hora = pyfiglet.figlet_format(tiempo, font="doh", width=200)
     hora_stripeada = hora.rstrip()
     alto = shutil.get_terminal_size().lines
@@ -21,7 +42,10 @@ def mostrar_grande(tiempo):
         if linea.strip():
             caja_buenas.append(linea)
     final = "\n".join(caja_buenas)
-    return Align.center(Text(final), vertical="middle", height=alto)
+    esquina = Text(etiqueta, justify="right")
+    dibujo = Align.left(Text(accion.strip("\n")))
+    reloj_grande = Align.center(Text(final), vertical="middle", height=alto - 5)
+    return Group(esquina, reloj_grande, dibujo)
 
 
 def reloj():
@@ -36,15 +60,15 @@ def reloj():
         pass
 
 
-def temporizador(tiempo, live):
+def temporizador(tiempo, live, etiqueta="", accion=""):
     fin = time.monotonic() + tiempo * 60
     while fin - time.monotonic() > 0:
         restantes = ceil(fin - time.monotonic())
         minutos, segundos = divmod(restantes, 60)
         texto = f"{minutos:02d}:{segundos:02d}"
-        live.update(mostrar_grande(texto))
+        live.update(mostrar_grande(texto, etiqueta, accion))
         time.sleep(1)
-    live.update(mostrar_grande("00:00"))
+    live.update(mostrar_grande("00:00", etiqueta, accion))
     chime.success(sync=True)
 
 
@@ -54,11 +78,12 @@ def pomodoro():
             ronda = 0
             while True:
                 ronda += 1
-                temporizador(25, live)
+                numero = (ronda - 1) %  4 + 1
+                temporizador(25, live, f"  {numero}/4", TRABAJO)
                 if ronda % 4 == 0:
-                    temporizador(15, live)
+                    temporizador(15, live, "", DESCANSO_LARGO)
                 else:
-                    temporizador(5, live)
+                    temporizador(5, live, "", DESCANSO)
     except KeyboardInterrupt:
         pass
 
