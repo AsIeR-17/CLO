@@ -32,6 +32,7 @@ DESCANSO_LARGO = r"""
 |__________|
 """
 
+
 def mostrar_grande(tiempo, etiqueta="", accion=""):
     hora = pyfiglet.figlet_format(tiempo, font="doh", width=200)
     hora_stripeada = hora.rstrip()
@@ -72,18 +73,18 @@ def temporizador(tiempo, live, etiqueta="", accion=""):
     chime.success(sync=True)
 
 
-def pomodoro():
+def pomodoro(trabajo, descanso, descanso_largo):
     try:
         with Live(screen=True) as live:
             ronda = 0
             while True:
                 ronda += 1
-                numero = (ronda - 1) %  4 + 1
-                temporizador(25, live, f"  {numero}/4", TRABAJO)
+                numero = (ronda - 1) % 4 + 1
+                temporizador(trabajo, live, f"  {numero}/4", TRABAJO)
                 if ronda % 4 == 0:
-                    temporizador(15, live, "", DESCANSO_LARGO)
+                    temporizador(descanso_largo, live, "", DESCANSO_LARGO)
                 else:
-                    temporizador(5, live, "", DESCANSO)
+                    temporizador(descanso, live, "", DESCANSO)
     except KeyboardInterrupt:
         pass
 
@@ -103,11 +104,20 @@ def main():
             """,
     )
     grupo = parser.add_mutually_exclusive_group()
+    grupo.add_argument(
+        "-t", "--timer", type=int, metavar="MIN", help="Start a timer with x minutes"
+    )
     grupo.add_argument("-p", "--pomodoro", action="store_true")
-    grupo.add_argument("-t", "--timer", type=int, metavar="MIN")
+    parser.add_argument(
+        "--work", type=int, default=25, metavar="MIN", help="Minutes of work"
+    )
+    parser.add_argument(
+        "--rest", type=int, default=5, metavar="MIN", help="Minutes of rest"
+    )
+    parser.add_argument("--long-rest", type=int, default=15, metavar="MIN", help="Minutes of the long rest")
     args = parser.parse_args()
     if args.pomodoro:
-        pomodoro()
+        pomodoro(args.work, args.rest, args.long_rest)
     elif args.timer is not None:
         try:
             with Live(screen=True) as live:
