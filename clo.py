@@ -77,6 +77,7 @@ def temporizador(tiempo, live, etiqueta="", accion=""):
     live.update(mostrar_grande("00:00", etiqueta, accion))
     chime.success(sync=True)
 
+
 def formateador_hora(tiempo):
     if tiempo.isdigit():
         total = int(tiempo) * 60
@@ -90,6 +91,7 @@ def formateador_hora(tiempo):
     if total == 0:
         raise argparse.ArgumentTypeError("Time must be greater than 0")
     return total
+
 
 def pomodoro(trabajo, descanso, descanso_largo):
     try:
@@ -123,7 +125,11 @@ def main():
     )
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument(
-        "-t", "--timer", type=formateador_hora, metavar="MIN", help="Start a timer with x minutes"
+        "-t",
+        "--timer",
+        type=formateador_hora,
+        metavar="MIN",
+        help="Start a timer with x minutes",
     )
     grupo.add_argument("-p", "--pomodoro", action="store_true")
     parser.add_argument(
@@ -132,7 +138,13 @@ def main():
     parser.add_argument(
         "--rest", type=int, default=5, metavar="MIN", help="Minutes of rest"
     )
-    parser.add_argument("--long-rest", type=int, default=15, metavar="MIN", help="Minutes of the long rest")
+    parser.add_argument(
+        "--long-rest",
+        type=int,
+        default=15,
+        metavar="MIN",
+        help="Minutes of the long rest",
+    )
     args = parser.parse_args()
     if args.pomodoro:
         pomodoro(args.work, args.rest, args.long_rest)
