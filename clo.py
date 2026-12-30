@@ -1,4 +1,5 @@
 import argparse
+import re
 import shutil
 import time
 from datetime import datetime
@@ -62,16 +63,33 @@ def reloj():
 
 
 def temporizador(tiempo, live, etiqueta="", accion=""):
-    fin = time.monotonic() + tiempo * 60
+    fin = time.monotonic() + tiempo
     while fin - time.monotonic() > 0:
         restantes = ceil(fin - time.monotonic())
-        minutos, segundos = divmod(restantes, 60)
-        texto = f"{minutos:02d}:{segundos:02d}"
+        horas, resto = divmod(restantes, 3600)
+        minutos, segundos = divmod(resto, 60)
+        if horas:
+            texto = f"{horas}:{minutos:02d}:{segundos:02d}"
+        else:
+            texto = f"{minutos:02d}:{segundos:02d}"
         live.update(mostrar_grande(texto, etiqueta, accion))
         time.sleep(1)
     live.update(mostrar_grande("00:00", etiqueta, accion))
     chime.success(sync=True)
 
+def formateador_hora(tiempo):
+    if tiempo.isdigit():
+        total = int(tiempo) * 60
+    else:
+        coincidencia = re.fullmatch(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?", tiempo)
+        if not coincidencia:
+            raise argparse.ArgumentTypeError(f"Invalid format: {tiempo}")
+        h, m, s = (int(g or 0) for g in coincidencia.groups())
+        total = h * 3600 + m * 60 + s
+
+    if total == 0:
+        raise argparse.ArgumentTypeError("Time must be greater than 0")
+    return total
 
 def pomodoro(trabajo, descanso, descanso_largo):
     try:
@@ -80,11 +98,11 @@ def pomodoro(trabajo, descanso, descanso_largo):
             while True:
                 ronda += 1
                 numero = (ronda - 1) % 4 + 1
-                temporizador(trabajo, live, f"  {numero}/4", TRABAJO)
+                temporizador(trabajo * 60, live, f"  {numero}/4", TRABAJO)
                 if ronda % 4 == 0:
-                    temporizador(descanso_largo, live, "", DESCANSO_LARGO)
+                    temporizador(descanso_largo * 60, live, "", DESCANSO_LARGO)
                 else:
-                    temporizador(descanso, live, "", DESCANSO)
+                    temporizador(descanso * 60, live, "", DESCANSO)
     except KeyboardInterrupt:
         pass
 
@@ -105,7 +123,7 @@ def main():
     )
     grupo = parser.add_mutually_exclusive_group()
     grupo.add_argument(
-        "-t", "--timer", type=int, metavar="MIN", help="Start a timer with x minutes"
+        "-t", "--timer", type=formateador_hora, metavar="MIN", help="Start a timer with x minutes"
     )
     grupo.add_argument("-p", "--pomodoro", action="store_true")
     parser.add_argument(
