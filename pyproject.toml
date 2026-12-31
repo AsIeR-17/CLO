@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clo-clocks"
-version = "0.1"
+version = "0.2"
 requires-python = ">=3.11"
 dependencies = ["rich", "pyfiglet", "chime"]
 authors = [{ name = "AsIeR-17" }]
