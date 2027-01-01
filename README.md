@@ -13,3 +13,7 @@ CLO works on Windows, Linux and Mac.
 ```
 pipx install git+https://github.com/AsIeR-17/CLO.git
 ```
+
+## Disclaimer
+
+- The stopwatch functionality hasn't been tested on Linux or Mac
