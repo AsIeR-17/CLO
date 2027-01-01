@@ -1,7 +1,11 @@
 import argparse
+import msvcrt
+import os
 import re
 import shutil
+import sys
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from math import ceil
 
@@ -11,6 +15,13 @@ from rich.align import Align
 from rich.console import Group
 from rich.live import Live
 from rich.text import Text
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import select
+    import termios
+    import tty
 
 TRABAJO = r"""
   _\|/_
@@ -34,8 +45,32 @@ DESCANSO_LARGO = r"""
 """
 
 
-def mostrar_grande(tiempo, etiqueta="", accion=""):
-    hora = pyfiglet.figlet_format(tiempo, font="doh", width=200)
+@contextmanager
+def teclado():
+    if sys.platform == "win32":
+
+        def leer():
+            return msvcrt.getwch().lower() if msvcrt.kbhit() else None
+
+        yield leer
+    else:
+        fd = sys.stdin.fileno()
+        original = termios.tcgetattr(fd)
+        try:
+            tty.setcbreak(fd)
+
+            def leer():
+                if select.select([fd], [], [], 0)[0]:
+                    return os.read(fd, 1).decode(errors="ignore").lower()
+                return None
+
+            yield leer
+        finally:
+            termios.tcsetattr(fd, termios.TCSADRAIN, original)
+
+
+def mostrar_grande(tiempo, fuente, etiqueta="", accion=""):
+    hora = pyfiglet.figlet_format(tiempo, font=fuente, width=200)
     hora_stripeada = hora.rstrip()
     alto = shutil.get_terminal_size().lines
     deformado = hora_stripeada.split("\n")
@@ -53,10 +88,10 @@ def mostrar_grande(tiempo, etiqueta="", accion=""):
 def reloj():
     hora = datetime.now().strftime("%H:%M:%S")
     try:
-        with Live(mostrar_grande(hora), screen=True) as live:
+        with Live(mostrar_grande(hora, "doh"), screen=True) as live:
             while True:
                 hora = datetime.now().strftime("%H:%M:%S")
-                live.update(mostrar_grande(hora))
+                live.update(mostrar_grande(hora, "doh"))
                 time.sleep(1)
     except KeyboardInterrupt:
         pass
@@ -72,9 +107,9 @@ def temporizador(tiempo, live, etiqueta="", accion=""):
             texto = f"{horas}:{minutos:02d}:{segundos:02d}"
         else:
             texto = f"{minutos:02d}:{segundos:02d}"
-        live.update(mostrar_grande(texto, etiqueta, accion))
+        live.update(mostrar_grande(texto, "doh", etiqueta, accion))
         time.sleep(1)
-    live.update(mostrar_grande("00:00", etiqueta, accion))
+    live.update(mostrar_grande("00:00", "doh", etiqueta, accion))
     chime.success(sync=True)
 
 
@@ -91,6 +126,42 @@ def formateador_hora(tiempo):
     if total == 0:
         raise argparse.ArgumentTypeError("Time must be greater than 0")
     return total
+
+
+def crono():
+    acumulado = 0.0
+    inicio = time.perf_counter()
+    corriendo = True
+    texto = "00:00.000"
+
+    try:
+        with teclado() as leer_tecla, Live(screen=True) as live:
+            while True:
+                total = acumulado
+                if corriendo:
+                    total += time.perf_counter() - inicio
+
+                segundos, ms = divmod(int(total * 1000), 1000)
+                minutos, segundos = divmod(segundos, 60)
+                texto = f"{minutos:02}:{segundos:02}.{ms:03}"
+                live.update(mostrar_grande(texto, "lcd"), refresh=True)
+
+                tecla = leer_tecla()
+                if tecla == " ":
+                    if corriendo:
+                        acumulado += time.perf_counter() - inicio
+                    else:
+                        inicio = time.perf_counter()
+                    corriendo = not corriendo
+                elif tecla == "r":
+                    acumulado = 0.0
+                    corriendo = False
+
+                time.sleep(0.01)
+    except KeyboardInterrupt:
+        pass
+
+    print(f"Tiempo: {texto}")
 
 
 def pomodoro(trabajo, descanso, descanso_largo):
@@ -131,6 +202,9 @@ def main():
         metavar="MIN",
         help="Start a timer with x minutes",
     )
+    grupo.add_argument(
+        "-s", "--stopwatch", action="store_true", help="Start a stopwatch"
+    )
     grupo.add_argument("-p", "--pomodoro", action="store_true")
     parser.add_argument(
         "--work", type=int, default=25, metavar="MIN", help="Minutes of work"
@@ -148,6 +222,8 @@ def main():
     args = parser.parse_args()
     if args.pomodoro:
         pomodoro(args.work, args.rest, args.long_rest)
+    elif args.stopwatch:
+        crono()
     elif args.timer is not None:
         try:
             with Live(screen=True) as live:
