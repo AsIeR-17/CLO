@@ -1,5 +1,4 @@
 import argparse
-import msvcrt
 import os
 import re
 import shutil
@@ -7,6 +6,7 @@ import sys
 import time
 from contextlib import contextmanager
 from datetime import datetime
+from functools import lru_cache
 from math import ceil
 
 import chime
@@ -69,8 +69,13 @@ def teclado():
             termios.tcsetattr(fd, termios.TCSADRAIN, original)
 
 
+@lru_cache
+def cargar_fuente(fuente):
+    return pyfiglet.Figlet(font=fuente, width=200)
+
+
 def mostrar_grande(tiempo, fuente, etiqueta="", accion=""):
-    hora = pyfiglet.figlet_format(tiempo, font=fuente, width=200)
+    hora = cargar_fuente(fuente).renderText(tiempo)
     hora_stripeada = hora.rstrip()
     alto = shutil.get_terminal_size().lines
     deformado = hora_stripeada.split("\n")
@@ -144,7 +149,7 @@ def crono():
                 segundos, ms = divmod(int(total * 1000), 1000)
                 minutos, segundos = divmod(segundos, 60)
                 texto = f"{minutos:02}:{segundos:02}.{ms:03}"
-                live.update(mostrar_grande(texto, "lcd"), refresh=True)
+                live.update(mostrar_grande(texto, "mono12"), refresh=True)
 
                 tecla = leer_tecla()
                 if tecla == " ":
